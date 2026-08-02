@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Tournament Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- ALL CSS STYLES COMPILED HERE -->
+    <style>
+        :root {
+            --bg-base: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(30, 41, 59, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --gold: #fbbf24;
+            --blob-1: #3b82f6;
+            --blob-2: #8b5cf6;
+            --blob-3: #10b981;
+        }
+
+        [data-theme="light"] {
+            --bg-base: #f0f4f8;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            --blob-1: #93c5fd;
+            --blob-2: #c4b5fd;
+            --blob-3: #6ee7b7;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            padding: 1.5rem;
+        }
+
+        /* Background Blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: var(--blob-1); animation-delay: 0s; }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: var(--blob-2); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: var(--blob-3); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(10%, 10%) scale(1.1); }
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--glass-shadow);
+            padding: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Header */
+        .main-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding: 1rem 2rem; }
+        .header-title { display: flex; align-items: center; gap: 0.75rem; }
+        .logo-icon { font-size: 2rem; animation: bounceTrophy 3s infinite; }
+        .header-title h1 { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.5px; }
+        .header-controls { display: flex; gap: 1rem; }
+
+        /* Dashboard Grid */
+        .dashboard { display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        @media (min-width: 1024px) { .dashboard { grid-template-columns: 300px 1fr 1fr; } }
+
+        /* Forms & Buttons */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+        select, input[type="text"], input[type="number"] {
+            width: 100%; background: rgba(0,0,0,0.1); border: 1px solid var(--glass-border);
+            color: var(--text-main); padding: 0.75rem; border-radius: 8px; font-family: inherit;
+            outline: none; transition: all 0.3s;
+        }
+        [data-theme="light"] select, [data-theme="light"] input { background: rgba(255,255,255,0.5); }
+        select:focus, input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3); }
+        input[type="number"] { width: 50px; text-align: center; -moz-appearance: textfield; }
+        input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        .btn {
+            background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); color: var(--text-main);
+            padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600;
+            transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+        .btn.primary-btn { background: var(--accent); border-color: var(--accent); color: white; }
+        .btn.primary-btn:hover { background: var(--accent-hover); }
+        .btn.btn-block { width: 100%; padding: 0.75rem; }
+        .icon-btn { padding: 0.5rem; border-radius: 50%; aspect-ratio: 1; }
+        .icon-btn.danger { color: var(--danger); }
+        .icon-btn.danger:hover { background: rgba(239, 68, 68, 0.2); }
+
+        /* Teams Panel */
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .panel-header h2 { font-size: 1.25rem; font-weight: 600; }
+        .add-team-form { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .team-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+        .team-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,0,0,0.1); padding: 0.5rem 0.5rem 0.5rem 1rem;
+            border-radius: 8px; border: 1px solid var(--glass-border); cursor: grab;
+            transition: transform 0.2s, background 0.2s;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .team-item:active { cursor: grabbing; }
+        .team-item.dragging { opacity: 0.5; transform: scale(1.05); }
+        .team-item.drag-over { border-top: 2px solid var(--accent); }
+        .team-name-edit {
+            background: transparent; border: none; color: inherit; font-weight: 500;
+            font-size: 1rem; width: 100%; outline: none; border-bottom: 1px dashed transparent;
+        }
+        .team-name-edit:focus { border-bottom-color: var(--text-muted); }
+
+        /* Schedule */
+        .schedule-container { max-height: 600px; overflow-y: auto; padding-right: 0.5rem; }
+        .schedule-container::-webkit-scrollbar { width: 6px; }
+        .schedule-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+        .round-group { margin-bottom: 1.5rem; }
+        .round-title { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+        .match-card {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(0,0,0,0.15); padding: 0.75rem; border-radius: 12px;
+            margin-bottom: 0.5rem; border: 1px solid var(--glass-border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .match-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); background: rgba(0,0,0,0.25); }
+        .match-team { flex: 1; font-weight: 600; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .match-team.away { text-align: left; }
+        .match-score-area { display: flex; align-items: center; gap: 0.5rem; margin: 0 1rem; }
+        .match-divider { color: var(--text-muted); font-size: 0.8rem; }
+        .bye-match { opacity: 0.6; }
+
+        /* Standings Table */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 0.75rem 0.5rem; text-align: center; border-bottom: 1px solid var(--glass-border); }
+        th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+        .text-left { text-align: left; }
+        tbody tr { transition: background 0.2s; }
+        tbody tr:hover { background: rgba(255,255,255,0.05); }
+        tbody tr.highlight-ripple { animation: rippleRow 0.5s ease-out; }
+        td.points { font-weight: 800; color: var(--accent); }
+        .progress-text { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+
+        /* Playoff Section */
+        .playoff-panel {
+            margin-bottom: 2rem; overflow: hidden; 
+            transition: max-height 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s, margin 0.8s;
+        }
+        .playoff-panel.hidden { max-height: 0; opacity: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; border: none; }
+        .playoff-panel:not(.hidden) { max-height: 1000px; opacity: 1; }
+        .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; }
+        .bracket-container { display: flex; align-items: stretch; justify-content: center; gap: 1rem; overflow-x: auto; padding: 1rem 0; }
+        .bracket-col { flex: 1; min-width: 280px; max-width: 350px; display: flex; flex-direction: column; justify-content: center; }
+        .bracket-title { text-align: center; color: var(--gold); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem; }
+        .bracket-connector { width: 60px; display: flex; align-items: center; position: relative; }
+        .flow-line {
+            width: 100%; height: 2px; background: linear-gradient(90deg, var(--glass-border) 50%, var(--gold) 50%);
+            background-size: 200% 100%; animation: flowDash 2s linear infinite; opacity: 0.3;
+        }
+        .flow-line.active { opacity: 1; }
+        .bracket-match { border: 2px solid var(--glass-border); padding: 1rem; border-radius: 12px; background: rgba(0,0,0,0.2); transition: border-color 0.3s; }
+        .bracket-match.completed { border-color: var(--gold); box-shadow: 0 0 15px rgba(251, 191, 36, 0.2); }
+        .bracket-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .bracket-row:last-child { margin-bottom: 0; }
+        .bracket-row span { font-weight: 600; }
+        .playoff-error { color: var(--danger); font-size: 0.75rem; text-align: center; margin-top: 0.5rem; display: none; }
+        .bracket-match.error .playoff-error { display: block; }
+
+        /* Celebration Overlay */
+        .celebration-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px);
+            z-index: 1000; display: flex; align-items: center; justify-content: center;
+            opacity: 1; transition: opacity 0.5s;
+        }
+        .celebration-overlay.hidden { opacity: 0; pointer-events: none; }
+        #confettiCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1001; }
+        .champion-card {
+            position: relative; z-index: 1002; text-align: center; padding: 4rem;
+            transform: scale(0.8); opacity: 0; transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(255,255,255,0.05));
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+        .celebration-overlay:not(.hidden) .champion-card { transform: scale(1); opacity: 1; }
+        .close-btn { position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.1); }
+        .trophy { font-size: 6rem; margin-bottom: 1rem; animation: bounceScale 2s infinite ease-in-out; }
+        .champ-subtitle { color: var(--gold); font-size: 1.5rem; letter-spacing: 8px; margin-bottom: 0.5rem; }
+        .champ-title { font-size: 3rem; font-weight: 800; background: linear-gradient(to right, #fff, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Utility Animations */
+        .fade-up { opacity: 0; transform: translateY(20px); animation: fadeUpAnim 0.6s forwards; }
+        @keyframes fadeUpAnim { to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes bounceTrophy { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes bounceScale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+        @keyframes flowDash { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+        @keyframes rippleRow { 0% { background: rgba(59, 130, 246, 0.4); } 100% { background: transparent; } }
+
+        @media (max-width: 768px) {
+            .bracket-container { flex-direction: column; align-items: center; }
+            .bracket-connector { width: 2px; height: 40px; }
+            .flow-line { height: 100%; width: 2px; background: linear-gradient(180deg, var(--glass-border) 50%, var(--gold) 50%); background-size: 100% 200%; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <!-- Animated Background Blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <header class="glass-panel main-header">
+        <div class="header-title">
+            <span class="logo-icon">🏆</span>
+            <h1>Elite Tournament Portal</h1>
+        </div>
+        <div class="header-controls">
+            <button id="themeToggle" class="btn icon-btn" title="Toggle Theme">🌓</button>
+            <button id="exportBtn" class="btn" title="Export as JSON">⬇️ Export</button>
+            <label for="importFile" class="btn" title="Import JSON">⬆️ Import</label>
+            <input type="file" id="importFile" accept=".json" style="display: none;">
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <!-- Left Panel: Settings & Teams -->
+        <section class="side-panel">
+            <div class="glass-panel settings-panel fade-up" style="animation-delay: 0.1s;">
+                <h2>Settings</h2>
+                <div class="form-group">
+                    <label>Rounds (Play each other X times)</label>
+                    <select id="roundsSelect">
+                        <option value="1">Single (1)</option>
+                        <option value="2">Double (2)</option>
+                        <option value="3">Triple (3)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tie-Breaker</label>
+                    <select id="tieBreakerSelect">
+                        <option value="gd">Goal Difference</option>
+                        <option value="h2h">Head-to-Head</option>
+                    </select>
+                </div>
+                <button id="generateBtn" class="btn primary-btn btn-block">Generate Schedule</button>
+            </div>
+
+            <div class="glass-panel teams-panel fade-up" style="animation-delay: 0.2s;">
+                <div class="panel-header">
+                    <h2>Teams (<span id="teamCount">0</span>)</h2>
+                    <button id="shuffleBtn" class="btn icon-btn" title="Shuffle Teams">🔀</button>
+                </div>
+                <form id="addTeamForm" class="add-team-form">
+                    <input type="text" id="newTeamInput" placeholder="New Team Name" required maxlength="25">
+                    <button type="submit" class="btn primary-btn">+</button>
+                </form>
+                <ul id="teamList" class="team-list">
+                    <!-- Teams injected via JS -->
+                </ul>
+            </div>
+        </section>
+
+        <!-- Center Panel: Schedule -->
+        <section class="main-panel glass-panel fade-up" style="animation-delay: 0.3s;">
+            <h2>League Schedule</h2>
+            <div id="scheduleContainer" class="schedule-container">
+                <!-- Matches injected via JS -->
+                <div class="placeholder-text">Generate a schedule to see matches.</div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Standings -->
+        <section class="main-panel glass-panel fade-up" style="animation-delay: 0.4s;">
+            <div class="panel-header">
+                <h2>League Standings</h2>
+                <span class="progress-text"><span id="completedMatches">0</span> / <span id="totalMatches">0</span> Matches</span>
+            </div>
+            <div class="table-responsive">
+                <table id="standingsTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="text-left">Team</th>
+                            <th title="Played">P</th>
+                            <th title="Wins">W</th>
+                            <th title="Draws">D</th>
+                            <th title="Losses">L</th>
+                            <th title="Goals For">GF</th>
+                            <th title="Goals Against">GA</th>
+                            <th title="Goal Difference">GD</th>
+                            <th title="Points">Pts</th>
+                        </tr>
+                    </thead>
+                    <tbody id="standingsBody">
+                        <!-- Standings injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Playoff Section (Hidden by default) -->
+    <section id="playoffSection" class="glass-panel playoff-panel hidden">
+        <h2>Playoffs</h2>
+        <p class="subtitle">Top 3 Teams Advance. No draws allowed!</p>
+        <div class="bracket-container">
+            <div class="bracket-col qualifier-col">
+                <h3 class="bracket-title">Qualifier (2nd vs 3rd)</h3>
+                <div id="qualifierMatch" class="bracket-match">
+                    <!-- Qualifier Match injected via JS -->
+                </div>
+            </div>
+            <div class="bracket-connector">
+                <div class="flow-line"></div>
+            </div>
+            <div class="bracket-col final-col">
+                <h3 class="bracket-title">Grand Final</h3>
+                <div id="finalMatch" class="bracket-match">
+                    <!-- Final Match injected via JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Champion Celebration Overlay -->
+    <div id="celebrationOverlay" class="celebration-overlay hidden">
+        <canvas id="confettiCanvas"></canvas>
+        <div class="champion-card glass-panel">
+            <button id="closeCelebration" class="btn icon-btn close-btn">✖</button>
+            <div class="trophy">🏆</div>
+            <h2 class="champ-subtitle">CHAMPION</h2>
+            <h1 id="championName" class="champ-title">Team Name</h1>
+        </div>
+    </div>
+
+    <!-- ALL JAVASCRIPT LOGIC COMPILED HERE -->
+    <script>
+        const STATE_KEY = 'tournamentPortalState';
+
+        const defaultState = {
+            teams: [
+                { id: 't1', name: 'Alpha FC' },
+                { id: 't2', name: 'Beta United' },
+                { id: 't3', name: 'Gamma City' },
+                { id: 't4', name: 'Delta Rovers' }
+            ],
+            settings: { theme: 'dark', rounds: 1, tieBreaker: 'gd' },
+            matches: [],
+            playoffs: { qualifier: null, final: null, championId: null }
+        };
+
+        let state = JSON.parse(localStorage.getItem(STATE_KEY));
+        if (!state || !state.teams) state = JSON.parse(JSON.stringify(defaultState));
+
+        const body = document.body;
+        const themeToggle = document.getElementById('themeToggle');
+        const exportBtn = document.getElementById('exportBtn');
+        const importFile = document.getElementById('importFile');
+        const roundsSelect = document.getElementById('roundsSelect');
+        const tieBreakerSelect = document.getElementById('tieBreakerSelect');
+        const generateBtn = document.getElementById('generateBtn');
+        const teamList = document.getElementById('teamList');
+        const addTeamForm = document.getElementById('addTeamForm');
+        const newTeamInput = document.getElementById('newTeamInput');
+        const teamCountEl = document.getElementById('teamCount');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const scheduleContainer = document.getElementById('scheduleContainer');
+        const standingsBody = document.getElementById('standingsBody');
+        const completedMatchesEl = document.getElementById('completedMatches');
+        const totalMatchesEl = document.getElementById('totalMatches');
+        const playoffSection = document.getElementById('playoffSection');
+        const qualifierMatchEl = document.getElementById('qualifierMatch');
+        const finalMatchEl = document.getElementById('finalMatch');
+        const flowLine = document.querySelector('.flow-line');
+        const celebrationOverlay = document.getElementById('celebrationOverlay');
+        const closeCelebrationBtn = document.getElementById('closeCelebration');
+        const championNameEl = document.getElementById('championName');
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
+        function uuid() { return Math.random().toString(36).substr(2, 9); }
+
+        function init() {
+            applyTheme(state.settings.theme);
+            roundsSelect.value = state.settings.rounds;
+            tieBreakerSelect.value = state.settings.tieBreaker;
+            renderAll();
+            setupEventListeners();
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        function applyTheme(theme) {
+            body.setAttribute('data-theme', theme);
+            state.settings.theme = theme;
+            saveState();
+        }
+
+        function renderAll() { renderTeams(); renderSchedule(); renderStandings(); checkPlayoffs(); }
+
+        function renderTeams() {
+            teamList.innerHTML = '';
+            teamCountEl.textContent = state.teams.length;
+            state.teams.forEach((team, index) => {
+                const li = document.createElement('li');
+                li.className = 'team-item';
+                li.draggable = true;
+                li.dataset.index = index;
+                li.innerHTML = `
+                    <input type="text" class="team-name-edit" value="${team.name}" data-id="${team.id}">
+                    <button class="btn icon-btn danger remove-team" data-id="${team.id}" title="Remove Team">🗑</button>
+                `;
+                teamList.appendChild(li);
+            });
+        }
+
+        function addTeam(name) {
+            if (state.teams.length >= 20) return alert('Maximum 20 teams allowed.');
+            state.teams.push({ id: uuid(), name: name.trim() });
+            state.matches = [];
+            state.playoffs = { qualifier: null, final: null, championId: null };
+            saveState();
+            renderAll();
+        }
+
+        function removeTeam(id) {
+            if (state.teams.length <= 2) return alert('Minimum 2 teams required.');
+            state.teams = state.teams.filter(t => t.id !== id);
+            state.matches = [];
+            state.playoffs = { qualifier: null, final: null, championId: null };
+            saveState();
+            renderAll();
+        }
+
+        function shuffleTeams() {
+            for (let i = state.teams.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [state.teams[i], state.teams[j]] = [state.teams[j], state.teams[i]];
+            }
+            state.matches = [];
+            state.playoffs = { qualifier: null, final: null, championId: null };
+            saveState();
+            renderAll();
+        }
+
+        function generateSchedule() {
+            if (state.teams.length < 2) return;
+            const roundsMultiplier = parseInt(state.settings.rounds);
+            let teamsArr = [...state.teams];
+            
+            if (teamsArr.length % 2 !== 0) teamsArr.push({ id: 'BYE', name: 'BYE' });
+            
+            const numTeams = teamsArr.length;
+            const matchesPerRound = numTeams / 2;
+            const totalRounds = numTeams - 1;
+            let fixtures = [];
+            
+            for (let r = 0; r < totalRounds; r++) {
+                for (let i = 0; i < matchesPerRound; i++) {
+                    let home = teamsArr[i];
+                    let away = teamsArr[numTeams - 1 - i];
+                    
+                    if (i === 0 && r % 2 !== 0) [home, away] = [away, home];
+                    
+                    let isBye = home.id === 'BYE' || away.id === 'BYE';
+                    fixtures.push({
+                        id: uuid(), round: r + 1, homeId: home.id, awayId: away.id,
+                        homeScore: null, awayScore: null, isBye: isBye
+                    });
+                }
+                teamsArr.splice(1, 0, teamsArr.pop());
+            }
+            
+            let allFixtures = [...fixtures];
+            if (roundsMultiplier > 1) {
+                let r2 = fixtures.map(m => ({
+                    id: uuid(), round: m.round + totalRounds,
+                    homeId: m.awayId, awayId: m.homeId,
+                    homeScore: null, awayScore: null, isBye: m.isBye
+                }));
+                allFixtures = allFixtures.concat(r2);
+                
+                if (roundsMultiplier > 2) {
+                    let r3 = fixtures.map(m => ({
+                        id: uuid(), round: m.round + 2 * totalRounds,
+                        homeId: m.homeId, awayId: m.awayId,
+                        homeScore: null, awayScore: null, isBye: m.isBye
+                    }));
+                    allFixtures = allFixtures.concat(r3);
+                }
+            }
+            
+            state.matches = allFixtures;
+            state.playoffs = { qualifier: null, final: null, championId: null };
+            saveState();
+            renderAll();
+        }
+
+        function renderSchedule() {
+            scheduleContainer.innerHTML = '';
+            if (!state.matches || state.matches.length === 0) {
+                scheduleContainer.innerHTML = '<div class="placeholder-text">Generate a schedule to see matches.</div>';
+                return;
+            }
+
+            const matchesByRound = state.matches.reduce((acc, match) => {
+                if (!acc[match.round]) acc[match.round] = [];
+                acc[match.round].push(match);
+                return acc;
+            }, {});
+
+            Object.keys(matchesByRound).forEach(roundKey => {
+                const group = document.createElement('div');
+                group.className = 'round-group';
+                group.innerHTML = `<div class="round-title">Round ${roundKey}</div>`;
+                
+                matchesByRound[roundKey].forEach(m => {
+                    const homeTeam = state.teams.find(t => t.id === m.homeId) || { name: 'BYE' };
+                    const awayTeam = state.teams.find(t => t.id === m.awayId) || { name: 'BYE' };
+                    const card = document.createElement('div');
+                    card.className = `match-card ${m.isBye ? 'bye-match' : ''}`;
+                    
+                    let inputsHtml = `<span class="match-divider">BYE</span>`;
+                    if (!m.isBye) {
+                        inputsHtml = `
+                            <input type="number" min="0" data-matchid="${m.id}" data-type="home" value="${m.homeScore !== null ? m.homeScore : ''}">
+                            <span class="match-divider">-</span>
+                            <input type="number" min="0" data-matchid="${m.id}" data-type="away" value="${m.awayScore !== null ? m.awayScore : ''}">
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        <div class="match-team">${homeTeam.name}</div>
+                        <div class="match-score-area">${inputsHtml}</div>
+                        <div class="match-team away">${awayTeam.name}</div>
+                    `;
+                    group.appendChild(card);
+                });
+                scheduleContainer.appendChild(group);
+            });
+        }
+
+        function calculateStandings() {
+            let stats = {};
+            state.teams.forEach(t => {
+                stats[t.id] = { id: t.id, name: t.name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
+            });
+
+            state.matches.forEach(m => {
+                if (m.isBye || m.homeScore === null || m.awayScore === null) return;
+                const hScore = parseInt(m.homeScore);
+                const aScore = parseInt(m.awayScore);
+                const home = stats[m.homeId];
+                const away = stats[m.awayId];
+                
+                home.p++; away.p++;
+                home.gf += hScore; away.gf += aScore;
+                home.ga += aScore; away.ga += hScore;
+                
+                if (hScore > aScore) { home.w++; home.pts += 3; away.l++; }
+                else if (hScore < aScore) { away.w++; away.pts += 3; home.l++; }
+                else { home.d++; away.d++; home.pts += 1; away.pts += 1; }
+            });
+
+            Object.values(stats).forEach(s => s.gd = s.gf - s.ga);
+            let standingsArr = Object.values(stats);
+
+            standingsArr.sort((a, b) => {
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                if (state.settings.tieBreaker === 'h2h') {
+                    const h2hDiff = getH2HDifference(a.id, b.id);
+                    if (h2hDiff !== 0) return h2hDiff;
+                }
+                if (b.gd !== a.gd) return b.gd - a.gd;
+                if (b.gf !== a.gf) return b.gf - a.gf;
+                return a.name.localeCompare(b.name);
+            });
+
+            return standingsArr;
+        }
+
+        function getH2HDifference(teamAId, teamBId) {
+            let aPts = 0, bPts = 0;
+            state.matches.forEach(m => {
+                if (m.homeScore === null || m.awayScore === null) return;
+                if (m.homeId === teamAId && m.awayId === teamBId) {
+                    if (m.homeScore > m.awayScore) aPts += 3;
+                    else if (m.homeScore < m.awayScore) bPts += 3;
+                    else { aPts += 1; bPts += 1; }
+                } else if (m.homeId === teamBId && m.awayId === teamAId) {
+                    if (m.homeScore > m.awayScore) bPts += 3;
+                    else if (m.homeScore < m.awayScore) aPts += 3;
+                    else { aPts += 1; bPts += 1; }
+                }
+            });
+            return bPts - aPts;
+        }
+
+        function renderStandings() {
+            const standings = calculateStandings();
+            standingsBody.innerHTML = '';
+            
+            const activeMatches = state.matches.filter(m => !m.isBye);
+            const completed = activeMatches.filter(m => m.homeScore !== null && m.awayScore !== null).length;
+            completedMatchesEl.textContent = completed;
+            totalMatchesEl.textContent = activeMatches.length;
+
+            standings.forEach((s, idx) => {
+                const tr = document.createElement('tr');
+                tr.id = `row-${s.id}`;
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td class="text-left font-bold">${s.name}</td>
+                    <td>${s.p}</td>
+                    <td>${s.w}</td>
+                    <td>${s.d}</td>
+                    <td>${s.l}</td>
+                    <td>${s.gf}</td>
+                    <td>${s.ga}</td>
+                    <td>${s.gd > 0 ? '+'+s.gd : s.gd}</td>
+                    <td class="points">${s.pts}</td>
+                `;
+                standingsBody.appendChild(tr);
+            });
+        }
+
+        function checkPlayoffs() {
+            const activeMatches = state.matches.filter(m => !m.isBye);
+            const completed = activeMatches.filter(m => m.homeScore !== null && m.awayScore !== null).length;
+            
+            if (activeMatches.length > 0 && completed === activeMatches.length && state.teams.length >= 3) {
+                playoffSection.classList.remove('hidden');
+                initPlayoffs();
+            } else {
+                playoffSection.classList.add('hidden');
+                state.playoffs = { qualifier: null, final: null, championId: null };
+            }
+        }
+
+        function initPlayoffs() {
+            const standings = calculateStandings();
+            const t1 = standings[0]; const t2 = standings[1]; const t3 = standings[2];
+
+            if (!state.playoffs.qualifier || state.playoffs.qualifier.homeId !== t2.id || state.playoffs.qualifier.awayId !== t3.id) {
+                state.playoffs.qualifier = { homeId: t2.id, awayId: t3.id, homeScore: null, awayScore: null };
+            }
+            renderPlayoffMatch('qualifier', state.playoffs.qualifier, qualifierMatchEl);
+
+            let qWinnerId = null;
+            let qHomeScore = state.playoffs.qualifier.homeScore;
+            let qAwayScore = state.playoffs.qualifier.awayScore;
+            
+            if (qHomeScore !== null && qAwayScore !== null) {
+                if (qHomeScore > qAwayScore) qWinnerId = t2.id;
+                else if (qAwayScore > qHomeScore) qWinnerId = t3.id;
+            }
+
+            if (qWinnerId) {
+                flowLine.classList.add('active');
+                if (!state.playoffs.final || state.playoffs.final.homeId !== t1.id || state.playoffs.final.awayId !== qWinnerId) {
+                    state.playoffs.final = { homeId: t1.id, awayId: qWinnerId, homeScore: null, awayScore: null };
+                }
+                renderPlayoffMatch('final', state.playoffs.final, finalMatchEl);
+                
+                let fHomeScore = state.playoffs.final.homeScore;
+                let fAwayScore = state.playoffs.final.awayScore;
+                if (fHomeScore !== null && fAwayScore !== null) {
+                    if (fHomeScore > fAwayScore) triggerCelebration(t1.name);
+                    else if (fAwayScore > fHomeScore) {
+                        const champObj = state.teams.find(t => t.id === qWinnerId);
+                        triggerCelebration(champObj.name);
+                    }
+                }
+            } else {
+                flowLine.classList.remove('active');
+                finalMatchEl.innerHTML = '<div style="text-align:center; color: var(--text-muted); font-size:0.9rem;">Awaiting Qualifier Winner</div>';
+                finalMatchEl.className = 'bracket-match';
+            }
+        }
+
+        function renderPlayoffMatch(type, matchData, container) {
+            const hTeam = state.teams.find(t => t.id === matchData.homeId);
+            const aTeam = state.teams.find(t => t.id === matchData.awayId);
+            if (!hTeam || !aTeam) return;
+
+            const isDraw = matchData.homeScore !== null && matchData.awayScore !== null && matchData.homeScore === matchData.awayScore;
+            const isComplete = matchData.homeScore !== null && matchData.awayScore !== null && !isDraw;
+            
+            container.className = `bracket-match ${isComplete ? 'completed' : ''} ${isDraw ? 'error' : ''}`;
+            container.innerHTML = `
+                <div class="bracket-row">
+                    <span>${hTeam.name}</span>
+                    <input type="number" data-playoff="${type}" data-side="home" value="${matchData.homeScore !== null ? matchData.homeScore : ''}">
+                </div>
+                <div class="bracket-row">
+                    <span>${aTeam.name}</span>
+                    <input type="number" data-playoff="${type}" data-side="away" value="${matchData.awayScore !== null ? matchData.awayScore : ''}">
+                </div>
+                <div class="playoff-error">Draws not allowed in playoffs!</div>
+            `;
+        }
+
+        function handlePlayoffInput(e) {
+            if (e.target.tagName !== 'INPUT' || !e.target.dataset.playoff) return;
+            const type = e.target.dataset.playoff;
+            const side = e.target.dataset.side;
+            const val = e.target.value;
+            
+            state.playoffs[type][`${side}Score`] = val === '' ? null : parseInt(val);
+            if (type === 'qualifier') state.playoffs.final = null;
+            
+            saveState(); checkPlayoffs();
+        }
+
+        let confettiParticles = [];
+        let confettiAnimationId = null;
+
+        function triggerCelebration(championName) {
+            if (celebrationOverlay.classList.contains('hidden')) {
+                championNameEl.textContent = championName;
+                celebrationOverlay.classList.remove('hidden');
+                initConfetti();
+            }
+        }
+
+        function initConfetti() {
+            confettiParticles = [];
+            for (let i = 0; i < 250; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4, dx: Math.random() * 4 - 2, dy: Math.random() * 5 + 3,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`, tilt: Math.random() * 10,
+                    tiltAngleInc: (Math.random() * 0.07) + 0.05, tiltAngle: 0
+                });
+            }
+            cancelAnimationFrame(confettiAnimationId);
+            drawConfetti();
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiParticles.forEach(p => {
+                p.tiltAngle += p.tiltAngleInc;
+                p.y += (Math.cos(p.tiltAngle) + 1 + p.r / 2) / 2 + p.dy;
+                p.x += Math.sin(p.tiltAngle) * 2;
+                
+                if (p.y > canvas.height) { p.x = Math.random() * canvas.width; p.y = -20; }
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r; ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+                ctx.stroke();
+            });
+            confettiAnimationId = requestAnimationFrame(drawConfetti);
+        }
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+
+        function closeCelebration() {
+            celebrationOverlay.classList.add('hidden');
+            cancelAnimationFrame(confettiAnimationId);
+        }
+
+        function setupEventListeners() {
+            themeToggle.addEventListener('click', () => applyTheme(state.settings.theme === 'dark' ? 'light' : 'dark'));
+            exportBtn.addEventListener('click', () => {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+                const dlAnchorElem = document.createElement('a');
+                dlAnchorElem.setAttribute("href", dataStr);
+                dlAnchorElem.setAttribute("download", "tournament_state.json");
+                dlAnchorElem.click();
+            });
+            importFile.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const imported = JSON.parse(e.target.result);
+                        if (imported.teams && imported.settings) {
+                            state = imported; saveState(); init();
+                        }
+                    } catch (err) { alert("Invalid JSON file."); }
+                };
+                reader.readAsText(file);
+            });
+
+            roundsSelect.addEventListener('change', (e) => { state.settings.rounds = e.target.value; saveState(); });
+            tieBreakerSelect.addEventListener('change', (e) => { state.settings.tieBreaker = e.target.value; saveState(); renderStandings(); });
+            generateBtn.addEventListener('click', generateSchedule);
+            shuffleBtn.addEventListener('click', shuffleTeams);
+
+            addTeamForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (newTeamInput.value.trim() !== '') {
+                    addTeam(newTeamInput.value); newTeamInput.value = '';
+                }
+            });
+
+            teamList.addEventListener('input', (e) => {
+                if (e.target.classList.contains('team-name-edit')) {
+                    const id = e.target.dataset.id;
+                    const team = state.teams.find(t => t.id === id);
+                    if (team) { team.name = e.target.value.trim(); saveState(); renderSchedule(); renderStandings(); checkPlayoffs(); }
+                }
+            });
+
+            teamList.addEventListener('click', (e) => { if (e.target.classList.contains('remove-team')) removeTeam(e.target.dataset.id); });
+
+            scheduleContainer.addEventListener('input', (e) => {
+                if (e.target.tagName === 'INPUT') {
+                    const matchId = e.target.dataset.matchid; const type = e.target.dataset.type; const val = e.target.value;
+                    const match = state.matches.find(m => m.id === matchId);
+                    if (match) {
+                        match[`${type}Score`] = val === '' ? null : parseInt(val);
+                        saveState(); renderStandings(); checkPlayoffs();
+                        const hRow = document.getElementById(`row-${match.homeId}`); const aRow = document.getElementById(`row-${match.awayId}`);
+                        if (hRow) { hRow.classList.remove('highlight-ripple'); void hRow.offsetWidth; hRow.classList.add('highlight-ripple'); }
+                        if (aRow) { aRow.classList.remove('highlight-ripple'); void aRow.offsetWidth; aRow.classList.add('highlight-ripple'); }
+                    }
+                }
+            });
+
+            playoffSection.addEventListener('input', handlePlayoffInput);
+            closeCelebrationBtn.addEventListener('click', closeCelebration);
+
+            let draggedIndex = null;
+            teamList.addEventListener('dragstart', e => {
+                const item = e.target.closest('.team-item');
+                if (!item) return;
+                draggedIndex = parseInt(item.dataset.index);
+                item.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', draggedIndex);
+            });
+            teamList.addEventListener('dragover', e => {
+                e.preventDefault();
+                const item = e.target.closest('.team-item');
+                if (!item || item.dataset.index == draggedIndex) return;
+                item.classList.add('drag-over');
+            });
+            teamList.addEventListener('dragleave', e => {
+                const item = e.target.closest('.team-item');
+                if (item) item.classList.remove('drag-over');
+            });
+            teamList.addEventListener('drop', e => {
+                e.preventDefault();
+                const item = e.target.closest('.team-item');
+                document.querySelectorAll('.team-item').forEach(el => el.classList.remove('drag-over'));
+                if (!item) return;
+                const dropIndex = parseInt(item.dataset.index);
+                if (draggedIndex === dropIndex) return;
+                const draggedTeam = state.teams.splice(draggedIndex, 1)[0];
+                state.teams.splice(dropIndex, 0, draggedTeam);
+                state.matches = [];
+                state.playoffs = { qualifier: null, final: null, championId: null };
+                saveState(); renderAll();
+            });
+            teamList.addEventListener('dragend', e => {
+                const item = e.target.closest('.team-item');
+                if (item) item.classList.remove('dragging');
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
